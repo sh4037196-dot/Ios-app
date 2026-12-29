@@ -1,0 +1,20 @@
+name: Build IPA
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o DuckKing_iOS*.zip
+      - run: |
+          mkdir -p Payload/DuckKing.app
+          xcrun -sdk iphoneos swiftc -target arm64-apple-ios15.0 -parse-as-library main.swift -o Payload/DuckKing.app/DuckKing
+          cp Info.plist Payload/DuckKing.app/
+          cp -R ui Payload/DuckKing.app/
+          zip -r DuckKing.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DuckKing-ipa
+          path: DuckKing.ipa
